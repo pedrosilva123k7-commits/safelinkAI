@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SafeLink AI 🔐</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: radial-gradient(circle, #0a0f1c, #000);
+    color: white;
+    text-align: center;
+}
+
+header {
+    padding: 15px;
+    background: #0f172a;
+    color: #00ffd5;
+    font-weight: bold;
+}
+
+.container {
+    margin-top: 60px;
+}
+
+input {
+    padding: 14px;
+    width: 260px;
+    border-radius: 12px;
+    border: none;
+}
+
+button {
+    padding: 12px 20px;
+    border-radius: 12px;
+    border: none;
+    background: #00ffd5;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* telas */
+.screen {
+    display: none;
+    margin-top: 60px;
+}
+
+.show {
+    display: block;
+}
+
+/* pagamento */
+.card {
+    background: #111827;
+    padding: 25px;
+    width: 300px;
+    margin: auto;
+    border-radius: 15px;
+}
+
+/* cores */
+.safe { color: #00ff88; }
+.warn { color: #ffaa00; }
+.danger { color: #ff4d4d; }
+
+.loader {
+    border: 5px solid #222;
+    border-top: 5px solid #00ffd5;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    margin: auto;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+</style>
+</head>
+
+<body>
+
+<header>🔐 SafeLink AI</header>
+
+<!-- PAYWALL -->
+<div id="paywall">
+    <h2>💳 Acesso bloqueado</h2>
+    <p>Assine para usar o SafeLink AI</p>
+
+    <div class="card">
+        <p>Plano básico</p>
+        <h3>R$ 4,90 / mês</h3>
+        <button onclick="pagar()">Liberar acesso</button>
+    </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+
+<div class="container">
+    <h2>SafeLink AI</h2>
+    <p>Analise links com segurança</p>
+
+    <input id="link" placeholder="Cole o link aqui">
+    <br><br>
+    <button onclick="analisar()">Analisar link</button>
+</div>
+
+<!-- SEGURO -->
+<div class="screen" id="abrindo">
+    <h2 class="safe">🟢 Acesso liberado</h2>
+    <p>Abrindo link...</p>
+    <div class="loader"></div>
+</div>
+
+<!-- SUSPEITO -->
+<div class="screen" id="suspeito">
+    <h2 class="warn">🟡 Link suspeito</h2>
+    <p>Deseja continuar?</p>
+    <button onclick="continuar()">Sim</button>
+    <button onclick="voltar()">Não</button>
+</div>
+
+<!-- BLOQUEADO -->
+<div class="screen" id="bloqueado">
+    <h2 class="danger">🔴 Link bloqueado</h2>
+    <p>Risco detectado</p>
+    <button onclick="voltar()">Voltar</button>
+</div>
+
+</div>
+
+<script>
+
+function pagar(){
+    alert("Pagamento aprovado (simulação)");
+    localStorage.setItem("acesso", "liberado");
+    location.reload();
+}
+
+function checkAcesso(){
+    if(localStorage.getItem("acesso") === "liberado"){
+        document.getElementById("paywall").style.display = "none";
+        document.getElementById("app").style.display = "block";
+    }
+}
+
+checkAcesso();
+
+function esconder(){
+    document.querySelectorAll(".screen").forEach(e => e.style.display = "none");
+}
+
+function classificar(link){
+    let risco = 0;
+    link = link.toLowerCase();
+
+    if(!link.includes("https")) risco += 2;
+    if(link.includes("login") || link.includes("bank")) risco += 1;
+    if(link.includes("free") || link.includes("pix") || link.includes("ganhe")) risco += 2;
+    if(link.length < 10) risco += 1;
+
+    if(risco >= 3) return "ruim";
+    if(risco >= 1) return "medio";
+    return "bom";
+}
+
+function analisar(){
+    let link = document.getElementById("link").value;
+
+    esconder();
+
+    let r = classificar(link);
+
+    if(r === "bom"){
+        document.getElementById("abrindo").style.display = "block";
+
+        setTimeout(() => {
+            esconder();
+            alert("Link liberado pelo SafeLink AI");
+        }, 2000);
+    }
+
+    else if(r === "medio"){
+        document.getElementById("suspeito").style.display = "block";
+    }
+
+    else {
+        document.getElementById("bloqueado").style.display = "block";
+    }
+}
+
+function continuar(){
+    esconder();
+    document.getElementById("abrindo").style.display = "block";
+
+    setTimeout(() => {
+        esconder();
+        alert("Acesso forçado pelo usuário");
+    }, 2000);
+}
+
+function voltar(){
+    esconder();
+}
+
+</script>
+
+</body>
+</html>
